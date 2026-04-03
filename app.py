@@ -27,8 +27,14 @@ def generate():
         return jsonify(resp.json()), resp.status_code
     except requests.exceptions.Timeout:
         return jsonify({"error": True, "message": "The request timed out. Please try again."}), 504
+    except requests.exceptions.HTTPError as e:
+        try:
+            detail = resp.json()
+        except Exception:
+            detail = {"raw": resp.text[:300]}
+        return jsonify({"error": True, "message": f"Automation service error ({resp.status_code})", "detail": detail}), 502
     except requests.exceptions.RequestException as e:
-        return jsonify({"error": True, "message": "Failed to reach the automation service. Please try again."}), 502
+        return jsonify({"error": True, "message": "Could not connect to the automation service. Please try again."}), 502
 
 
 if __name__ == "__main__":
