@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Onboarding Plan Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6f8;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e5ea;
+      padding: 20px 24px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e5ea;
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    label .optional {
+      font-weight: 400;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      color: #1a1a2e;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3b5bdb;
+      box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f0f0f4;
+      margin: 24px 0;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .toggle-btn.active {
+      border-color: #3b5bdb;
+      background: #eef2ff;
+      color: #3b5bdb;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px 20px;
+      background: #3b5bdb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover { background: #3451c7; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      color: #dc2626;
+    }
+
+    #results {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .results-header h2 {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .btn-pdf {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-pdf:hover { background: #f9fafb; border-color: #9ca3af; }
+
+    #plan-output {
+      background: #ffffff;
+      border: 1px solid #e2e5ea;
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    .plan-section {
+      margin-bottom: 28px;
+    }
+
+    .plan-section:last-child { margin-bottom: 0; }
+
+    .plan-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0f4;
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-30 { background: #dbeafe; color: #1d4ed8; }
+    .badge-60 { background: #dcfce7; color: #15803d; }
+    .badge-90 { background: #fef3c7; color: #b45309; }
+    .badge-rel { background: #f3e8ff; color: #7c3aed; }
+    .badge-met { background: #fce7f3; color: #be185d; }
+
+    .plan-summary {
+      font-size: 0.875rem;
+      color: #4b5563;
+      line-height: 1.65;
+    }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: #374151;
+      line-height: 1.55;
+    }
+
+    .plan-list li::before {
+      content: "";
+      flex-shrink: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3b5bdb;
+      margin-top: 7px;
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      header, .card, .results-header .btn-pdf { display: none !important; }
+      #results { display: block !important; margin-top: 0; }
+      #plan-output { border: none; padding: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+      #plan-output { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>AI Onboarding Plan Generator</h1>
+    <p>Generate a structured 30/60/90-day onboarding plan tailored to any role.</p>
+  </header>
+
+  <div class="container">
+
+    <div class="card">
+      <p class="section-label">Role Details</p>
+      <form id="onboarding-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="roleTitle">Role Title</label>
+            <input type="text" id="roleTitle" name="roleTitle" placeholder="e.g. Operations Manager" required />
+          </div>
+          <div class="form-group">
+            <label for="department">Department</label>
+            <input type="text" id="department" name="department" placeholder="e.g. Human Resources" required />
+          </div>
+          <div class="form-group">
+            <label for="companySize">Company Size</label>
+            <select id="companySize" name="companySize" required>
+              <option value="" disabled selected>Select size</option>
+              <option value="Startup (1–50 employees)">Startup (1–50)</option>
+              <option value="SMB (51–250 employees)">SMB (51–250)</option>
+              <option value="Mid-Market (251–1,000 employees)">Mid-Market (251–1,000)</option>
+              <option value="Enterprise (1,000+ employees)">Enterprise (1,000+)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="industry">Industry</label>
+            <input type="text" id="industry" name="industry" placeholder="e.g. Healthcare, Retail, Finance" required />
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <p class="section-label">Additional Context <span style="text-transform:none;font-size:0.75rem;font-weight:400;color:#9ca3af;">— optional, improves the plan</span></p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Hire Type <span class="optional">optional</span></label>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-group="hireType" data-value="New Hire">New Hire</button>
+              <button type="button" class="toggle-btn" data-group="hireType" data-value="Internal Transfer">Internal Transfer</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Work Arrangement <span class="optional">optional</span></label>
+            <select id="workArrangement" name="workArrangement">
+              <option value="">Not specified</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="In-Office">In-Office</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Manages People? <span class="optional">optional</span></label>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn" data-group="managesPeople" data-value="">Not specified</button>
+              <button type="button" class="toggle-btn active" data-group="managesPeople" data-value="Yes">Yes</button>
+              <button type="button" class="toggle-btn" data-group="managesPeople" data-value="No">No</button>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label for="existingChecklist">Existing Onboarding Checklist or Notes <span class="optional">optional</span></label>
+            <textarea id="existingChecklist" name="existingChecklist" placeholder="Paste any existing onboarding notes, checklist items, or internal context here…"></textarea>
+          </div>
+          <div class="form-group full">
+            <label for="additionalContext">Anything Else Claude Should Know? <span class="optional">optional</span></label>
+            <textarea id="additionalContext" name="additionalContext" placeholder="Team dynamics, reporting structure, key challenges, strategic priorities…"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-label">Generate Onboarding Plan</span>
+        </button>
+
+        <div class="error-box" id="error-box"></div>
+      </form>
+    </div>
+
+    <div id="results">
+      <div class="results-header">
+        <h2>Generated Onboarding Plan</h2>
+        <button class="btn-pdf" id="download-btn">
+          &#8595; Download as PDF
+        </button>
+      </div>
+      <div id="plan-output"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const toggleState = { hireType: "New Hire", managesPeople: "Yes" };
+
+    document.querySelectorAll(".toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const group = btn.dataset.group;
+        document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        toggleState[group] = btn.dataset.value;
+      });
+    });
+
+    document.getElementById("onboarding-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById("submit-btn");
+      const spinner = document.getElementById("spinner");
+      const btnLabel = document.getElementById("btn-label");
+      const errorBox = document.getElementById("error-box");
+      const results = document.getElementById("results");
+
+      const payload = {
+        roleTitle: form.roleTitle.value.trim(),
+        department: form.department.value.trim(),
+        companySize: form.companySize.value,
+        industry: form.industry.value.trim(),
+        hireType: toggleState.hireType,
+        workArrangement: form.workArrangement.value,
+        managesPeople: toggleState.managesPeople,
+        existingChecklist: form.existingChecklist.value.trim(),
+        additionalContext: form.additionalContext.value.trim(),
+      };
+
+      submitBtn.disabled = true;
+      spinner.style.display = "block";
+      btnLabel.textContent = "Generating Plan\u2026";
+      errorBox.style.display = "none";
+      results.style.display = "none";
+
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          throw new Error(data.message || "Something went wrong. Please try again.");
+        }
+        renderPlan(data);
+        results.style.display = "block";
+        results.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        spinner.style.display = "none";
+        btnLabel.textContent = "Generate Onboarding Plan";
+      }
+    });
+
+    function renderPlan(plan) {
+      const out = document.getElementById("plan-output");
+      const sections = [
+        { badge: '<span class="phase-badge badge-30">30 Days</span>', title: "Learn", items: plan.thirtyDay?.items || [] },
+        { badge: '<span class="phase-badge badge-60">60 Days</span>', title: "Apply", items: plan.sixtyDay?.items || [] },
+        { badge: '<span class="phase-badge badge-90">90 Days</span>', title: "Lead", items: plan.ninetyDay?.items || [] },
+        { badge: '<span class="phase-badge badge-rel">Relationships</span>', title: "Key Relationships to Build", items: plan.keyRelationships || [] },
+        { badge: '<span class="phase-badge badge-met">Metrics</span>', title: "Success Metrics at 90 Days", items: plan.successMetrics || [] },
+      ];
+      let html = "";
+      if (plan.roleContextSummary) {
+        html += `<div class="plan-section"><div class="plan-section-title">Role Context</div><p class="plan-summary">${escapeHtml(plan.roleContextSummary)}</p></div>`;
+      }
+      for (const sec of sections) {
+        if (!sec.items.length) continue;
+        const listItems = sec.items.map(item => `<li>${escapeHtml(item)}</li>`).join("");
+        html += `<div class="plan-section"><div class="plan-section-title">${sec.badge} ${escapeHtml(sec.title)}</div><ul class="plan-list">${listItems}</ul></div>`;
+      }
+      out.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    document.getElementById("download-btn").addEventListener("click", () => {
+      const element = document.getElementById("plan-output");
+      const options = {
+        margin: [12, 14, 12, 14],
+        filename: "onboarding-plan.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+      };
+      html2pdf().set(options).from(element).save();
+    });
+  </script>
+
+</body>
+</html>
