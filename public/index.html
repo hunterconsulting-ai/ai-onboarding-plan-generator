@@ -40,6 +40,7 @@
       padding: 32px 24px 64px;
     }
 
+    /* ── FORM CARD ── */
     .card {
       background: #ffffff;
       border: 1px solid #e2e5ea;
@@ -84,6 +85,23 @@
       margin-left: 4px;
     }
 
+    label .required-star {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+
+    .field-error {
+      font-size: 0.775rem;
+      color: #dc2626;
+      margin-top: 2px;
+      display: none;
+    }
+
+    input.invalid, select.invalid {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
     input[type="text"],
     select,
     textarea {
@@ -117,6 +135,7 @@
       margin: 24px 0;
     }
 
+    /* Toggle buttons */
     .toggle-group {
       display: flex;
       gap: 8px;
@@ -143,6 +162,7 @@
       font-weight: 600;
     }
 
+    /* Submit button */
     .btn-primary {
       display: flex;
       align-items: center;
@@ -166,6 +186,7 @@
     .btn-primary:active { transform: scale(0.99); }
     .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; transform: none; }
 
+    /* Spinner */
     .spinner {
       width: 18px;
       height: 18px;
@@ -178,6 +199,7 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ── ERROR ── */
     .error-box {
       display: none;
       margin-top: 20px;
@@ -189,6 +211,7 @@
       color: #dc2626;
     }
 
+    /* ── RESULTS ── */
     #results {
       display: none;
       margin-top: 28px;
@@ -227,6 +250,7 @@
 
     .btn-pdf:hover { background: #f9fafb; border-color: #9ca3af; }
 
+    /* Plan card */
     #plan-output {
       background: #ffffff;
       border: 1px solid #e2e5ea;
@@ -301,6 +325,7 @@
       margin-top: 7px;
     }
 
+    /* Print / PDF styles */
     @media print {
       body { background: #ffffff; }
       header, .card, .results-header .btn-pdf { display: none !important; }
@@ -308,6 +333,7 @@
       #plan-output { border: none; padding: 0; }
     }
 
+    /* Mobile */
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
       .card { padding: 20px; }
@@ -324,38 +350,51 @@
 
   <div class="container">
 
+    <!-- FORM CARD -->
     <div class="card">
+
       <p class="section-label">Role Details</p>
+
       <form id="onboarding-form">
         <div class="form-grid">
+
           <div class="form-group">
-            <label for="roleTitle">Role Title</label>
-            <input type="text" id="roleTitle" name="roleTitle" placeholder="e.g. Operations Manager" required />
+            <label for="roleTitle">Role Title<span class="required-star">*</span></label>
+            <input type="text" id="roleTitle" name="roleTitle" placeholder="e.g. Operations Manager" />
+            <span class="field-error" id="err-roleTitle">Role Title is required.</span>
           </div>
+
           <div class="form-group">
-            <label for="department">Department</label>
-            <input type="text" id="department" name="department" placeholder="e.g. Human Resources" required />
+            <label for="department">Department<span class="required-star">*</span></label>
+            <input type="text" id="department" name="department" placeholder="e.g. Human Resources" />
+            <span class="field-error" id="err-department">Department is required.</span>
           </div>
+
           <div class="form-group">
-            <label for="companySize">Company Size</label>
-            <select id="companySize" name="companySize" required>
+            <label for="companySize">Company Size<span class="required-star">*</span></label>
+            <select id="companySize" name="companySize">
               <option value="" disabled selected>Select size</option>
               <option value="Startup (1–50 employees)">Startup (1–50)</option>
               <option value="SMB (51–250 employees)">SMB (51–250)</option>
               <option value="Mid-Market (251–1,000 employees)">Mid-Market (251–1,000)</option>
               <option value="Enterprise (1,000+ employees)">Enterprise (1,000+)</option>
             </select>
+            <span class="field-error" id="err-companySize">Please select a Company Size.</span>
           </div>
+
           <div class="form-group">
-            <label for="industry">Industry</label>
-            <input type="text" id="industry" name="industry" placeholder="e.g. Healthcare, Retail, Finance" required />
+            <label for="industry">Industry<span class="required-star">*</span></label>
+            <input type="text" id="industry" name="industry" placeholder="e.g. Healthcare, Retail, Finance" />
+            <span class="field-error" id="err-industry">Industry is required.</span>
           </div>
+
         </div>
 
         <hr class="divider" />
         <p class="section-label">Additional Context <span style="text-transform:none;font-size:0.75rem;font-weight:400;color:#9ca3af;">— optional, improves the plan</span></p>
 
         <div class="form-grid">
+
           <div class="form-group">
             <label>Hire Type <span class="optional">optional</span></label>
             <div class="toggle-group">
@@ -363,6 +402,7 @@
               <button type="button" class="toggle-btn" data-group="hireType" data-value="Internal Transfer">Internal Transfer</button>
             </div>
           </div>
+
           <div class="form-group">
             <label>Work Arrangement <span class="optional">optional</span></label>
             <select id="workArrangement" name="workArrangement">
@@ -372,6 +412,7 @@
               <option value="In-Office">In-Office</option>
             </select>
           </div>
+
           <div class="form-group">
             <label>Manages People? <span class="optional">optional</span></label>
             <div class="toggle-group">
@@ -380,14 +421,17 @@
               <button type="button" class="toggle-btn" data-group="managesPeople" data-value="No">No</button>
             </div>
           </div>
+
           <div class="form-group full">
             <label for="existingChecklist">Existing Onboarding Checklist or Notes <span class="optional">optional</span></label>
             <textarea id="existingChecklist" name="existingChecklist" placeholder="Paste any existing onboarding notes, checklist items, or internal context here…"></textarea>
           </div>
+
           <div class="form-group full">
             <label for="additionalContext">Anything Else Claude Should Know? <span class="optional">optional</span></label>
             <textarea id="additionalContext" name="additionalContext" placeholder="Team dynamics, reporting structure, key challenges, strategic priorities…"></textarea>
           </div>
+
         </div>
 
         <button type="submit" class="btn-primary" id="submit-btn">
@@ -396,22 +440,28 @@
         </button>
 
         <div class="error-box" id="error-box"></div>
+
       </form>
     </div>
 
+    <!-- RESULTS -->
     <div id="results">
       <div class="results-header">
         <h2>Generated Onboarding Plan</h2>
         <button class="btn-pdf" id="download-btn">
-          &#8595; Download as PDF
+          ↓ Download as PDF
         </button>
       </div>
-      <div id="plan-output"></div>
+
+      <div id="plan-output">
+        <!-- Rendered by JS -->
+      </div>
     </div>
 
-  </div>
+  </div><!-- /container -->
 
   <script>
+    // ── Toggle button logic ──
     const toggleState = { hireType: "New Hire", managesPeople: "Yes" };
 
     document.querySelectorAll(".toggle-btn").forEach(btn => {
@@ -423,8 +473,46 @@
       });
     });
 
+    // ── Validation ──
+    function validateForm(form) {
+      const required = [
+        { id: "roleTitle",   errId: "err-roleTitle" },
+        { id: "department",  errId: "err-department" },
+        { id: "companySize", errId: "err-companySize" },
+        { id: "industry",    errId: "err-industry" },
+      ];
+      let valid = true;
+      required.forEach(({ id, errId }) => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(errId);
+        if (!el.value.trim()) {
+          el.classList.add("invalid");
+          err.style.display = "block";
+          valid = false;
+        } else {
+          el.classList.remove("invalid");
+          err.style.display = "none";
+        }
+      });
+      return valid;
+    }
+
+    // Clear validation state on input
+    ["roleTitle", "department", "companySize", "industry"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        const el = document.getElementById(id);
+        const err = document.getElementById("err-" + id);
+        if (el.value.trim()) {
+          el.classList.remove("invalid");
+          err.style.display = "none";
+        }
+      });
+    });
+
+    // ── Form submission ──
     document.getElementById("onboarding-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const form = e.target;
       const submitBtn = document.getElementById("submit-btn");
       const spinner = document.getElementById("spinner");
@@ -432,6 +520,9 @@
       const errorBox = document.getElementById("error-box");
       const results = document.getElementById("results");
 
+      if (!validateForm(form)) return;
+
+      // Build payload
       const payload = {
         roleTitle: form.roleTitle.value.trim(),
         department: form.department.value.trim(),
@@ -444,9 +535,10 @@
         additionalContext: form.additionalContext.value.trim(),
       };
 
+      // Loading state
       submitBtn.disabled = true;
       spinner.style.display = "block";
-      btnLabel.textContent = "Generating Plan\u2026";
+      btnLabel.textContent = "Generating Plan…";
       errorBox.style.display = "none";
       results.style.display = "none";
 
@@ -456,13 +548,17 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+
         const data = await resp.json();
+
         if (!resp.ok || data.error) {
           throw new Error(data.message || "Something went wrong. Please try again.");
         }
+
         renderPlan(data);
         results.style.display = "block";
         results.scrollIntoView({ behavior: "smooth", block: "start" });
+
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.style.display = "block";
@@ -473,31 +569,75 @@
       }
     });
 
+    // ── Render plan ──
     function renderPlan(plan) {
       const out = document.getElementById("plan-output");
+
       const sections = [
-        { badge: '<span class="phase-badge badge-30">30 Days</span>', title: "Learn", items: plan.thirtyDay?.items || [] },
-        { badge: '<span class="phase-badge badge-60">60 Days</span>', title: "Apply", items: plan.sixtyDay?.items || [] },
-        { badge: '<span class="phase-badge badge-90">90 Days</span>', title: "Lead", items: plan.ninetyDay?.items || [] },
-        { badge: '<span class="phase-badge badge-rel">Relationships</span>', title: "Key Relationships to Build", items: plan.keyRelationships || [] },
-        { badge: '<span class="phase-badge badge-met">Metrics</span>', title: "Success Metrics at 90 Days", items: plan.successMetrics || [] },
+        {
+          badge: '<span class="phase-badge badge-30">30 Days</span>',
+          title: "Learn",
+          items: plan.thirtyDay?.items || [],
+        },
+        {
+          badge: '<span class="phase-badge badge-60">60 Days</span>',
+          title: "Apply",
+          items: plan.sixtyDay?.items || [],
+        },
+        {
+          badge: '<span class="phase-badge badge-90">90 Days</span>',
+          title: "Lead",
+          items: plan.ninetyDay?.items || [],
+        },
+        {
+          badge: '<span class="phase-badge badge-rel">Relationships</span>',
+          title: "Key Relationships to Build",
+          items: plan.keyRelationships || [],
+        },
+        {
+          badge: '<span class="phase-badge badge-met">Metrics</span>',
+          title: "Success Metrics at 90 Days",
+          items: plan.successMetrics || [],
+        },
       ];
+
       let html = "";
+
+      // Role context summary
       if (plan.roleContextSummary) {
-        html += `<div class="plan-section"><div class="plan-section-title">Role Context</div><p class="plan-summary">${escapeHtml(plan.roleContextSummary)}</p></div>`;
+        html += `
+          <div class="plan-section">
+            <div class="plan-section-title">Role Context</div>
+            <p class="plan-summary">${escapeHtml(plan.roleContextSummary)}</p>
+          </div>`;
       }
+
+      // Phase sections
       for (const sec of sections) {
         if (!sec.items.length) continue;
         const listItems = sec.items.map(item => `<li>${escapeHtml(item)}</li>`).join("");
-        html += `<div class="plan-section"><div class="plan-section-title">${sec.badge} ${escapeHtml(sec.title)}</div><ul class="plan-list">${listItems}</ul></div>`;
+        html += `
+          <div class="plan-section">
+            <div class="plan-section-title">
+              ${sec.badge}
+              ${escapeHtml(sec.title)}
+            </div>
+            <ul class="plan-list">${listItems}</ul>
+          </div>`;
       }
+
       out.innerHTML = html;
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
+    // ── PDF download ──
     document.getElementById("download-btn").addEventListener("click", () => {
       const element = document.getElementById("plan-output");
       const options = {
