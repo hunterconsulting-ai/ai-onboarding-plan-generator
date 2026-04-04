@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Onboarding Plan Generator</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,6 +20,13 @@
       background: #ffffff;
       border-bottom: 1px solid #e2e5ea;
       padding: 20px 24px;
+      position: relative;
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding-left: 32px;
     }
 
     header h1 {
@@ -33,6 +41,30 @@
       color: #6b7280;
       margin-top: 3px;
     }
+
+    header .header-credit {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .about-btn {
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      background: transparent;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #6b7280;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.15s;
+    }
+    .about-btn:hover { opacity: 1; }
 
     .container {
       max-width: 780px;
@@ -88,6 +120,13 @@
     label .required-star {
       color: #dc2626;
       margin-left: 2px;
+    }
+
+    .field-hint {
+      font-size: 0.775rem;
+      color: #6b7280;
+      line-height: 1.5;
+      margin-top: 2px;
     }
 
     .field-error {
@@ -339,13 +378,112 @@
       .card { padding: 20px; }
       #plan-output { padding: 20px; }
     }
+
+    /* ── DROP ZONE ── */
+    .drop-zone {
+      border: 1.5px dashed #d1d5db;
+      border-radius: 7px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #fafafa;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone:hover {
+      border-color: #3b5bdb;
+      background: #f5f7ff;
+    }
+
+    .drop-zone.drag-over {
+      border-color: #3b5bdb;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.1);
+    }
+
+    .drop-zone-icon {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .drop-zone-label {
+      font-size: 0.8125rem;
+      color: #6b7280;
+    }
+
+    .drop-zone-label strong {
+      color: #3b5bdb;
+      font-weight: 600;
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .file-chips:empty { display: none; }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.775rem;
+      font-weight: 500;
+      background: #f0f0f4;
+      color: #374151;
+      border: 1px solid #e2e5ea;
+      max-width: 260px;
+    }
+
+    .file-chip .chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-chip.loading { color: #6b7280; font-style: italic; }
+
+    .file-chip.success {
+      background: #dcfce7;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+
+    .file-chip.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .chip-remove:hover { opacity: 1; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>AI Onboarding Plan Generator</h1>
-    <p>Generate a structured 30/60/90-day onboarding plan tailored to any role.</p>
+    <button class="about-btn" onclick="document.getElementById('aboutModal').style.display='flex'">About</button>
+    <div class="header-inner">
+      <h1>AI Onboarding Plan Generator</h1>
+      <p>Generate a structured 30/60/90-day onboarding plan tailored to any role.</p>
+      <p class="header-credit">This is an automated workflow using n8n designed by John Hunter using Claude by Anthropic.</p>
+    </div>
   </header>
 
   <div class="container">
@@ -424,11 +562,25 @@
 
           <div class="form-group full">
             <label for="existingChecklist">Existing Onboarding Checklist or Notes <span class="optional">optional</span></label>
+            <p class="field-hint">You may drag and drop up to 2 .txt or .pdf files such as the job description or other related material that will shape how the onboarding is made. Must not exceed 2MB each.</p>
+            <div class="drop-zone" id="drop-zone-checklist" role="button" tabindex="0" aria-label="Drop files for Existing Onboarding Checklist">
+              <input type="file" id="file-input-checklist" accept=".txt,.pdf" multiple style="display:none" />
+              <div class="drop-zone-icon">📎</div>
+              <div class="drop-zone-label">Drop <strong>.txt</strong> or <strong>.pdf</strong> here — or <strong>click to browse</strong></div>
+            </div>
+            <div class="file-chips" id="chips-checklist"></div>
             <textarea id="existingChecklist" name="existingChecklist" placeholder="Paste any existing onboarding notes, checklist items, or internal context here…"></textarea>
           </div>
 
           <div class="form-group full">
             <label for="additionalContext">Anything Else Claude Should Know? <span class="optional">optional</span></label>
+            <p class="field-hint">You may drag and drop up to 2 .txt or .pdf files such as the job description or other related material that will shape how the onboarding is made. Must not exceed 2MB each.</p>
+            <div class="drop-zone" id="drop-zone-context" role="button" tabindex="0" aria-label="Drop files for Additional Context">
+              <input type="file" id="file-input-context" accept=".txt,.pdf" multiple style="display:none" />
+              <div class="drop-zone-icon">📎</div>
+              <div class="drop-zone-label">Drop <strong>.txt</strong> or <strong>.pdf</strong> here — or <strong>click to browse</strong></div>
+            </div>
+            <div class="file-chips" id="chips-context"></div>
             <textarea id="additionalContext" name="additionalContext" placeholder="Team dynamics, reporting structure, key challenges, strategic priorities…"></textarea>
           </div>
 
@@ -461,6 +613,155 @@
   </div><!-- /container -->
 
   <script>
+    // ── PDF.js worker ──
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ── File store: one list per zone ──
+    const fileStore = {
+      existingChecklist: [],  // [{name, text}]
+      additionalContext: [],
+    };
+
+    const ZONE_CONFIG = [
+      { zoneId: 'drop-zone-checklist', inputId: 'file-input-checklist', chipsId: 'chips-checklist', storeKey: 'existingChecklist' },
+      { zoneId: 'drop-zone-context',   inputId: 'file-input-context',   chipsId: 'chips-context',   storeKey: 'additionalContext'  },
+    ];
+
+    // ── Text extraction ──
+    async function extractText(file) {
+      if (file.name.toLowerCase().endsWith('.txt')) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('Could not read file.'));
+          reader.readAsText(file);
+        });
+      }
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let text = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          text += content.items.map(item => item.str).join(' ') + '\n';
+        }
+        return text.trim();
+      }
+      throw new Error('Unsupported file type.');
+    }
+
+    // ── Chip rendering ──
+    function renderChips(storeKey, chipsId) {
+      const container = document.getElementById(chipsId);
+      container.innerHTML = '';
+      fileStore[storeKey].forEach((entry, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'file-chip ' + (entry.status || 'loading');
+        chip.innerHTML = `
+          <span class="chip-name">${entry.status === 'loading' ? '⏳' : entry.status === 'error' ? '✗' : '✓'} ${escapeHtml(entry.name)}</span>
+          <button type="button" class="chip-remove" aria-label="Remove ${escapeHtml(entry.name)}" data-idx="${idx}" data-store="${storeKey}" data-chips="${chipsId}">×</button>
+        `;
+        container.appendChild(chip);
+      });
+
+      // Bind remove buttons
+      container.querySelectorAll('.chip-remove').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const i = parseInt(e.currentTarget.dataset.idx, 10);
+          const sk = e.currentTarget.dataset.store;
+          const ci = e.currentTarget.dataset.chips;
+          fileStore[sk].splice(i, 1);
+          renderChips(sk, ci);
+        });
+      });
+    }
+
+    // ── File validation + processing ──
+    async function handleFiles(fileList, storeKey, chipsId) {
+      const files = Array.from(fileList);
+      for (const file of files) {
+        const ext = file.name.toLowerCase().split('.').pop();
+
+        if (!['txt', 'pdf'].includes(ext)) {
+          showZoneError(chipsId, `"${file.name}" skipped — only .txt and .pdf files are accepted.`);
+          continue;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          showZoneError(chipsId, `"${file.name}" skipped — file exceeds 2MB limit.`);
+          continue;
+        }
+        if (fileStore[storeKey].length >= 2) {
+          showZoneError(chipsId, 'Maximum 2 files per field. Remove a file before adding another.');
+          break;
+        }
+
+        const entry = { name: file.name, text: '', status: 'loading' };
+        fileStore[storeKey].push(entry);
+        renderChips(storeKey, chipsId);
+
+        try {
+          entry.text = await extractText(file);
+          entry.status = 'success';
+        } catch (err) {
+          entry.text = '';
+          entry.status = 'error';
+        }
+        renderChips(storeKey, chipsId);
+      }
+    }
+
+    function showZoneError(chipsId, message) {
+      const container = document.getElementById(chipsId);
+      const err = document.createElement('span');
+      err.className = 'file-chip error';
+      err.style.maxWidth = '100%';
+      err.innerHTML = `<span class="chip-name">⚠ ${escapeHtml(message)}</span>`;
+      container.appendChild(err);
+      setTimeout(() => err.remove(), 5000);
+    }
+
+    // ── Wire up each zone ──
+    ZONE_CONFIG.forEach(({ zoneId, inputId, chipsId, storeKey }) => {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+
+      // Click to browse
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') input.click(); });
+      input.addEventListener('change', () => {
+        handleFiles(input.files, storeKey, chipsId);
+        input.value = ''; // reset so same file can be re-added after removal
+      });
+
+      // Drag events
+      zone.addEventListener('dragenter', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', e => {
+        if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files, storeKey, chipsId);
+      });
+    });
+
+    // ── Build combined field value (typed text + extracted file content) ──
+    function buildFieldValue(textareaValue, storeKey) {
+      const parts = [];
+      if (textareaValue.trim()) parts.push(textareaValue.trim());
+      for (const f of fileStore[storeKey]) {
+        if (f.status === 'success' && f.text) {
+          parts.push(`[Uploaded: ${f.name}]\n${f.text}`);
+        }
+      }
+      return parts.join('\n\n');
+    }
+
     // ── Toggle button logic ──
     const toggleState = { hireType: "New Hire", managesPeople: "Yes" };
 
@@ -531,8 +832,8 @@
         hireType: toggleState.hireType,
         workArrangement: form.workArrangement.value,
         managesPeople: toggleState.managesPeople,
-        existingChecklist: form.existingChecklist.value.trim(),
-        additionalContext: form.additionalContext.value.trim(),
+        existingChecklist: buildFieldValue(form.existingChecklist.value, 'existingChecklist'),
+        additionalContext: buildFieldValue(form.additionalContext.value, 'additionalContext'),
       };
 
       // Loading state
@@ -578,26 +879,31 @@
           badge: '<span class="phase-badge badge-30">30 Days</span>',
           title: "Learn",
           items: plan.thirtyDay?.items || [],
+          type: "list",
         },
         {
           badge: '<span class="phase-badge badge-60">60 Days</span>',
           title: "Apply",
           items: plan.sixtyDay?.items || [],
+          type: "list",
         },
         {
           badge: '<span class="phase-badge badge-90">90 Days</span>',
           title: "Lead",
           items: plan.ninetyDay?.items || [],
+          type: "list",
         },
         {
           badge: '<span class="phase-badge badge-rel">Relationships</span>',
           title: "Key Relationships to Build",
           items: plan.keyRelationships || [],
+          type: "list",
         },
         {
           badge: '<span class="phase-badge badge-met">Metrics</span>',
           title: "Success Metrics at 90 Days",
           items: plan.successMetrics || [],
+          type: "list",
         },
       ];
 
@@ -637,6 +943,11 @@
         .replace(/"/g, "&quot;");
     }
 
+    // ── About modal backdrop close ──
+    document.getElementById('aboutModal').addEventListener('click', function(e) {
+      if (e.target === this) this.style.display = 'none';
+    });
+
     // ── PDF download ──
     document.getElementById("download-btn").addEventListener("click", () => {
       const element = document.getElementById("plan-output");
@@ -651,6 +962,23 @@
       html2pdf().set(options).from(element).save();
     });
   </script>
+
+  <!-- About Modal -->
+  <div id="aboutModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:10px; max-width:480px; width:90%; padding:32px; position:relative; box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+      <button onclick="document.getElementById('aboutModal').style.display='none'"
+        style="position:absolute; top:14px; right:16px; background:none; border:none; font-size:20px; cursor:pointer; color:#6b7280; line-height:1;">&#x2715;</button>
+      <h2 style="margin:0 0 4px; font-size:18px; color:#1a1a2e;">Live Demo</h2>
+      <p style="margin:0 0 20px; color:#64748b; font-size:14px;">This is a working demonstration built for prospective employers and clients.</p>
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:0 0 20px;">
+      <p style="margin:0 0 6px; font-size:14px; color:#1a1a2e;"><strong>Built by:</strong> John Hunter</p>
+      <p style="margin:0 0 6px; font-size:14px; color:#1a1a2e;"><strong>Business:</strong> Hunter Consulting</p>
+      <p style="margin:0 0 20px; font-size:14px; color:#1a1a2e;"><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/john-hunter-cleveland/" target="_blank" rel="noopener" style="color:#3b5bdb;">linkedin.com/in/john-hunter-cleveland</a></p>
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:0 0 20px;">
+      <p style="margin:0 0 6px; font-size:13px; color:#475569;"><strong>How it was built:</strong></p>
+      <p style="margin:0; font-size:13px; color:#475569;">n8n workflow &rarr; Claude API (claude-sonnet-4-6) for onboarding plan generation &rarr; Python/Flask proxy backend, deployed on Railway</p>
+    </div>
+  </div>
 
 </body>
 </html>
